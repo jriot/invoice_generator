@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | InvoicePro{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Dashboard</h1>
+        <p>Welcome to your invoice management system.</p>
+    </div>
+
+    <a href="{{ url_for('new_invoice') }}" class="btn">
+        + Create Invoice
+    </a>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <h4>Total Invoices</h4>
+        <h2>{{ invoice_count }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <h4>Total Invoiced</h4>
+        <h2>KES {{ "{:,.2f}".format(total_invoiced) }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <h4>VAT Rate</h4>
+        <h2>16%</h2>
+    </div>
+
+</div>
+
+<div class="panel">
+    <div class="panel-heading">
+        <h2>Recent Invoices</h2>
+        <a href="{{ url_for('invoice_history') }}">View all</a>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Invoice</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Total</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for invoice in recent_invoices %}
+                <tr>
+                    <td>{{ invoice.invoice_number }}</td>
+                    <td>{{ invoice.customer_name }}</td>
+                    <td>{{ invoice.invoice_date }}</td>
+                    <td>KES {{ "{:,.2f}".format(invoice.total) }}</td>
+                    <td>
+                        <a href="{{ url_for('invoice_detail', invoice_id=invoice.id) }}">
+                            View
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">No invoices created yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if editing %}Edit Invoice{% else %}Create Invoice{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>{% if editing %}Edit Invoice{% else %}Create Invoice{% endif %}</h1>
+        <p>Enter customer and invoice information.</p>
+    </div>
+</div>
+
+<form method="POST" class="panel invoice-form">
+
+    <h2>Customer Information</h2>
+
+    <div class="form-grid">
+
+        <div class="form-group">
+            <label>Customer Name *</label>
+            <input
+                type="text"
+                name="customer_name"
+                required
+                value="{{ invoice.customer_name if invoice else '' }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Customer Email</label>
+            <input
+                type="email"
+                name="customer_email"
+                value="{{ invoice.customer_email if invoice else '' }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Phone Number</label>
+            <input
+                type="text"
+                name="customer_phone"
+                value="{{ invoice.customer_phone if invoice else '' }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Customer Address</label>
+            <input
+                type="text"
+                name="customer_address"
+                value="{{ invoice.customer_address if invoice else '' }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Invoice Date</label>
+            <input
+                type="date"
+                name="invoice_date"
+                value="{{ invoice.invoice_date if invoice else '' }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Due Date</label>
+            <input
+                type="date"
+                name="due_date"
+                value="{{ invoice.due_date if invoice else '' }}"
+            >
+        </div>
+
+    </div>
+
+    <hr>
+
+    <h2>Invoice Items</h2>
+
+    <div class="table-container">
+        <table id="items-table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Unit Price (KES)</th>
+                    <th>Amount (KES)</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody id="items-body">
+
+                {% if items %}
+                    {% for item in items %}
+                    <tr>
+                        <td>
+                            <input
+                                type="text"
+                                name="description[]"
+                                required
+                                value="{{ item.description }}"
+                            >
+                        </td>
+
+                        <td>
+                            <input
+                                type="number"
+                                name="quantity[]"
+                                class="quantity"
+                                min="0.01"
+                                step="any"
+                                value="{{ item.quantity }}"
+                                required
+                            >
+                        </td>
+
+                        <td>
+                            <input
+                                type="number"
+                                name="unit_price[]"
+                                class="price"
+                                min="0"
+                                step="0.01"
+                                value="{{ item.unit_price }}"
+                                required
+                            >
+                        </td>
+
+                        <td class="amount">0.00</td>
+
+                        <td>
+                            <button
+                                type="button"
+                                class="remove-btn"
+                                onclick="removeItem(this)"
+                            >X</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td>
+                            <input type="text" name="description[]" required>
+                        </td>
+
+                        <td>
+                            <input
+                                type="number"
+                                name="quantity[]"
+                                class="quantity"
+                                min="0.01"
+                                step="any"
+                                value="1"
+                                required
+                            >
+                        </td>
+
+                        <td>
+                            <input
+                                type="number"
+                                name="unit_price[]"
+                                class="price"
+                                min="0"
+                                step="0.01"
+                                value="0"
+                                required
+                            >
+                        </td>
+
+                        <td class="amount">0.00</td>
+
+                        <td>
+                            <button
+                                type="button"
+                                class="remove-btn"
+                                onclick="removeItem(this)"
+                            >X</button>
+                        </td>
+                    </tr>
+                {% endif %}
+
+            </tbody>
+        </table>
+    </div>
+
+    <button type="button" class="btn secondary" onclick="addItem()">
+        + Add Item
+    </button>
+
+    <div class="totals">
+
+        <div>
+            <span>Subtotal:</span>
+            <strong id="subtotal">KES 0.00</strong>
+        </div>
+
+        <div>
+            <span>VAT (16%):</span>
+            <strong id="vat">KES 0.00</strong>
+        </div>
+
+        <div class="grand-total">
+            <span>Total:</span>
+            <strong id="total">KES 0.00</strong>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <div class="form-group">
+        <label>Additional Notes</label>
+        <textarea name="notes">{{ invoice.notes if invoice else '' }}</textarea>
+    </div>
+
+    <button type="submit" class="btn">
+        {% if editing %}Update Invoice{% else %}Save Invoice{% endif %}
+    </button>
+
+    <a href="{{ url_for('invoice_history') }}" class="btn secondary">
+        Cancel
+    </a>
+
+</form>
+
+<script>
+function formatKES(number) {
+    return "KES " + number.toLocaleString("en-KE", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function calculateTotals() {
+    let subtotal = 0;
+
+    document.querySelectorAll("#items-body tr").forEach(row => {
+        const quantity = parseFloat(
+            row.querySelector(".quantity").value
+        ) || 0;
+
+        const price = parseFloat(
+            row.querySelector(".price").value
+        ) || 0;
+
+        const amount = quantity * price;
+
+        row.querySelector(".amount").textContent =
+            amount.toFixed(2);
+
+        subtotal += amount;
+    });
+
+    const vat = subtotal * 0.16;
+    const total = subtotal + vat;
+
+    document.getElementById("subtotal").textContent =
+        formatKES(subtotal);
+
+    document.getElementById("vat").textContent =
+        formatKES(vat);
+
+    document.getElementById("total").textContent =
+        formatKES(total);
+}
+
+function addItem() {
+    const tbody = document.getElementById("items-body");
+
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+        <td>
+            <input type="text" name="description[]" required>
+        </td>
+
+        <td>
+            <input
+                type="number"
+                name="quantity[]"
+                class="quantity"
+                min="0.01"
+                step="any"
+                value="1"
+                required
+            >
+        </td>
+
+        <td>
+            <input
+                type="number"
+                name="unit_price[]"
+                class="price"
+                min="0"
+                step="0.01"
+                value="0"
+                required
+            >
+        </td>
+
+        <td class="amount">0.00</td>
+
+        <td>
+            <button
+                type="button"
+                class="remove-btn"
+                onclick="removeItem(this)"
+            >X</button>
+        </td>
+    `;
+
+    tbody.appendChild(row);
+    calculateTotals();
+}
+
+function removeItem(button) {
+    const tbody = document.getElementById("items-body");
+
+    if (tbody.children.length > 1) {
+        button.closest("tr").remove();
+        calculateTotals();
+    } else {
+        alert("An invoice must have at least one item.");
+    }
+}
+
+document.getElementById("items-body").addEventListener(
+    "input",
+    calculateTotals
+);
+
+calculateTotals();
+</script>
+
+{% endblock %}

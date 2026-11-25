@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Invoice Details{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Invoice Details</h1>
+        <p>{{ invoice.invoice_number }}</p>
+    </div>
+
+    <div class="actions">
+        <a
+            href="{{ url_for('invoice_pdf', invoice_id=invoice.id) }}"
+            class="btn"
+        >
+            Download PDF
+        </a>
+
+        <a
+            href="{{ url_for('edit_invoice', invoice_id=invoice.id) }}"
+            class="btn secondary"
+        >
+            Edit
+        </a>
+    </div>
+</div>
+
+<div class="panel invoice-preview">
+
+    <div class="invoice-header">
+        <div>
+            <h1>{{ business.business_name }}</h1>
+            <p>{{ business.business_address }}</p>
+            <p>{{ business.business_email }}</p>
+            <p>{{ business.business_phone }}</p>
+            <p>Business PIN: {{ business.business_pin }}</p>
+        </div>
+
+        <div class="invoice-label">
+            <h1>INVOICE</h1>
+            <strong>{{ invoice.invoice_number }}</strong>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="customer-details">
+        <div>
+            <h3>Bill To</h3>
+            <strong>{{ invoice.customer_name }}</strong>
+            <p>{{ invoice.customer_address }}</p>
+            <p>{{ invoice.customer_email }}</p>
+            <p>{{ invoice.customer_phone }}</p>
+        </div>
+
+        <div>
+            <h3>Invoice Information</h3>
+            <p>Date: {{ invoice.invoice_date }}</p>
+            <p>Due: {{ invoice.due_date }}</p>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.description }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>KES {{ "{:,.2f}".format(item.unit_price) }}</td>
+                    <td>KES {{ "{:,.2f}".format(item.amount) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="totals">
+        <div>
+            <span>Subtotal:</span>
+            <strong>KES {{ "{:,.2f}".format(invoice.subtotal) }}</strong>
+        </div>
+
+        <div>
+            <span>VAT (16%):</span>
+            <strong>KES {{ "{:,.2f}".format(invoice.vat) }}</strong>
+        </div>
+
+        <div class="grand-total">
+            <span>Total:</span>
+            <strong>KES {{ "{:,.2f}".format(invoice.total) }}</strong>
+        </div>
+    </div>
+
+    {% if invoice.notes %}
+    <div class="notes">
+        <h3>Notes</h3>
+        <p>{{ invoice.notes }}</p>
+    </div>
+    {% endif %}
+
+    <p class="thank-you">Thank you for your business!</p>
+
+</div>
+
+{% endblock %}
