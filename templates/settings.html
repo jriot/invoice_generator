@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Business Settings{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Business Settings</h1>
+        <p>Manage the details displayed on your invoices.</p>
+    </div>
+</div>
+
+<div class="panel">
+
+    <form method="POST">
+
+        <div class="form-group">
+            <label>Business Name</label>
+            <input
+                type="text"
+                name="business_name"
+                value="{{ business.business_name or '' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Business Email</label>
+            <input
+                type="email"
+                name="business_email"
+                value="{{ business.business_email or '' }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Business Phone</label>
+            <input
+                type="text"
+                name="business_phone"
+                value="{{ business.business_phone or '' }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Business Address</label>
+            <textarea name="business_address">{{ business.business_address or '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Business PIN</label>
+            <input
+                type="text"
+                name="business_pin"
+                value="{{ business.business_pin or '' }}"
+            >
+        </div>
+
+        <button type="submit" class="btn">
+            Save Settings
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}
